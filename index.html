@@ -184,7 +184,7 @@ function render(data){
       '<span class="pill '+st+'"><i></i>'+esc(STATUS[st]||STATUS.waiting)+'</span></div>'+
       '<div class="last"><span class="lab">آخر حاجة سلّمها</span>'+body+'</div>'+
       '<div class="cf"><span class="count">خلّص <b>'+ds.length+'</b> '+(ds.length===1?'شغلة':'شغلة')+' '+ml+'</span>'+
-      '<span class="updated">'+plural(ds.length)+'</span></div>';
+      '<span class="updated">من بداية الشهر</span></div>';
     box.appendChild(el);
   });
   document.getElementById('k-work').textContent=work;
