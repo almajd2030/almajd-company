@@ -50,8 +50,10 @@ h2.sec:before{content:"";width:3px;height:16px;border-radius:2px;background:var(
 .ch{display:flex;align-items:flex-start;gap:11px}
 .ico{width:38px;height:38px;flex:0 0 38px;border-radius:11px;display:grid;place-items:center;background:rgba(255,255,255,.05);border:1px solid var(--line);color:var(--accent,var(--blue))}
 .ico svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.ch h3{margin:0;font-size:17px;font-weight:800}
-.ch .fn{margin:1px 0 0;font-size:12.5px;color:var(--muted);line-height:1.5}
+.ch h3{margin:0;font-size:20px;font-weight:800;letter-spacing:-.2px;line-height:1.3}
+.ch .fn{margin:2px 0 0;font-size:12.5px;color:var(--muted);line-height:1.5}
+.fn .rn{color:var(--accent,var(--blue));font-weight:700}
+.noname{font-size:10.5px;color:var(--dim);border:1px dashed var(--line);border-radius:6px;padding:1px 6px;margin-inline-start:4px;white-space:nowrap}
 .pill{margin-inline-start:auto;font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
 .pill i{width:7px;height:7px;border-radius:50%;background:currentColor;display:inline-block}
 .pill.working{color:var(--blue);background:rgba(59,130,246,.13);border:1px solid rgba(59,130,246,.3)}
@@ -180,7 +182,7 @@ function render(data){
       : '<div class="t empty">'+(st==='working'?'شغال على أول مهمة…':'مستني أول مهمة')+'</div><div class="meta"><span>لسه مفيش تسليم مسجّل</span></div>';
     el.innerHTML=
       '<div class="ch"><div class="ico"><svg viewBox="0 0 24 24">'+(ICONS[r.id]||ICONS.researcher)+'</svg></div>'+
-      '<div><h3>'+esc(r.name)+'</h3><p class="fn">'+esc(r.function||'')+'</p></div>'+
+      '<div><h3>'+esc(r.person||r.role||r.name||'')+'</h3><p class="fn">'+(r.person?'<span class="rn">'+esc(r.role||r.name||'')+'</span> · ':'')+esc(r.function||'')+(r.person?'':' <span class="noname">لسه من غير اسم</span>')+'</p></div>'+
       '<span class="pill '+st+'"><i></i>'+esc(STATUS[st]||STATUS.waiting)+'</span></div>'+
       '<div class="last"><span class="lab">آخر حاجة سلّمها</span>'+body+'</div>'+
       '<div class="cf"><span class="count">خلّص <b>'+ds.length+'</b> '+(ds.length===1?'شغلة':'شغلة')+' '+ml+'</span>'+
