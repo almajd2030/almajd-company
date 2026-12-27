@@ -54,9 +54,9 @@ header.top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-conte
 .deskcard:after{content:"";position:absolute;inset:auto 0 0 0;height:6px;background:linear-gradient(180deg,#2b3746,#141c24);border-top:1px solid rgba(255,255,255,.08);pointer-events:none}
 .photo{position:relative;flex:0 0 44%;min-height:170px;background:#0e151d;overflow:hidden}
 .deskcard.lead .photo{flex:0 0 34%;max-width:320px}
-.photo img{position:relative;z-index:1;width:100%;height:100%;object-fit:cover;object-position:center 30%;display:block}
+.photo img{position:relative;z-index:2;width:100%;height:100%;object-fit:cover;object-position:center 30%;display:block}
 .photo .fallback{position:absolute;inset:0;display:grid;place-items:center;background:radial-gradient(circle at 50% 34%,rgba(255,255,255,.055),transparent 64%)}
-.ava{width:62px;height:62px;border-radius:50%;display:grid;place-items:center;font-size:25px;font-weight:800;color:var(--c);background:radial-gradient(circle at 34% 26%,rgba(255,255,255,.16),rgba(255,255,255,.02) 72%),#131b24;border:2px solid var(--c);box-shadow:inset 0 -8px 18px rgba(0,0,0,.4);position:relative;z-index:2;margin-bottom:14px}
+.ava{width:62px;height:62px;border-radius:50%;display:grid;place-items:center;font-size:25px;font-weight:800;color:var(--c);background:radial-gradient(circle at 34% 26%,rgba(255,255,255,.16),rgba(255,255,255,.02) 72%),#131b24;border:2px solid var(--c);box-shadow:inset 0 -8px 18px rgba(0,0,0,.4);position:relative;z-index:1;margin-bottom:14px}
 .minimon{position:absolute;bottom:26px;left:50%;transform:translateX(-50%);width:54px;height:30px;border-radius:5px;background:linear-gradient(180deg,#0d1620,#0a1219);border:1px solid rgba(255,255,255,.1);z-index:1}
 .minidesk{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);width:74%;height:9px;border-radius:5px;background:linear-gradient(180deg,#2b3746,#161f29);border:1px solid rgba(255,255,255,.07)}
 .info{position:relative;flex:1;min-width:0;padding:12px 13px 15px;display:flex;flex-direction:column;gap:4px}
@@ -181,7 +181,7 @@ function render(data){
       '</div>'+
       '<div class="photo">'+
         '<div class="fallback"><div class="ava">'+esc((p.name||'؟').trim().charAt(0))+'</div><div class="minimon"></div><div class="minidesk"></div></div>'+
-        (p.photo?'<img src="'+esc(p.photo)+'" alt="" loading="lazy" onerror="this.style.display=\'none\'">':'')+
+        (p.photo?'<img src="'+esc(p.photo)+'" alt="" loading="lazy" onload="var f=this.parentNode.querySelector(\'.fallback\');if(f)f.style.display=\'none\'" onerror="this.style.display=\'none\'">':'')+
         '<span class="badge">✓</span>'+
       '</div>';
     box.appendChild(el);
