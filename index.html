@@ -164,6 +164,7 @@ const TZ='Africa/Cairo';
 function mkKey(d){const p=new Intl.DateTimeFormat('en-CA',{timeZone:TZ,year:'numeric',month:'2-digit'}).formatToParts(d);const g=t=>p.find(x=>x.type===t).value;return g('year')+'-'+g('month');}
 function fmt(iso){if(!iso)return'';const d=new Date(iso);if(isNaN(d))return'';return new Intl.DateTimeFormat('ar-EG',{timeZone:TZ,day:'numeric',month:'long',hour:'numeric',minute:'2-digit'}).format(d);}
 function fmtShort(iso){if(!iso)return'';const d=new Date(iso);if(isNaN(d))return'';return new Intl.DateTimeFormat('ar-EG',{timeZone:TZ,day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}).format(d);}
+function AR(n){return String(n).replace(/[0-9]/g,d=>'٠١٢٣٤٥٦٧٨٩'[+d]);}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function tick(){document.getElementById('clock').textContent=new Intl.DateTimeFormat('ar-EG',{timeZone:TZ,hour:'2-digit',minute:'2-digit'}).format(new Date());}
 tick();setInterval(tick,15000);
@@ -198,10 +199,10 @@ function render(data){
   const office=document.getElementById('office');
   office.classList.toggle('calm',on===0);
   const cOn=document.getElementById('c-on');
-  if(on>0){cOn.className='chip on';cOn.innerHTML='<b>'+on+'</b> شغالين';}
+  if(on>0){cOn.className='chip on';cOn.innerHTML='<b>'+AR(on)+'</b> شغالين';}
   else{cOn.className='chip calm';cOn.textContent='المكتب هادي — محدش شغال';}
-  document.getElementById('c-wait').innerHTML='<b>'+wait+'</b> مستنيين';
-  document.getElementById('c-all').innerHTML='<b>'+monthTotal+'</b> تسليمات الشهر';
+  document.getElementById('c-wait').innerHTML='<b>'+AR(wait)+'</b> مستنيين';
+  document.getElementById('c-all').innerHTML='<b>'+AR(monthTotal)+'</b> تسليمات الشهر';
   const tl=(data.timeline||[]).filter(Boolean).sort((a,b)=>new Date(b.at||0)-new Date(a.at||0)).slice(0,10);
   const ol=document.getElementById('log');
   if(!tl.length){ol.innerHTML='<div class="empty">السجل فاضي — أول حدث حقيقي هيظهر هنا بوقته.</div>';}
