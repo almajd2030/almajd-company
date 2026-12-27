@@ -1,71 +1,52 @@
 {
   "company": "شركة المجد",
-  "updated_at": "2026-12-28T00:10:00+02:00",
-  "month_label": "ديسمبر 2026",
-  "note": "كل البيانات هنا حقيقية. مفيش أرقام أو أسماء تسليمات مزيفة. لو الدور لسه ماسلّمش حاجة، سيب deliveries فاضية والكارت هيقول «مستني أول مهمة».",
-  "roles": [
+  "updated_at": "2026-12-28T00:25:00+02:00",
+  "note": "كل البيانات حقيقية. اللي ماسلّمش شغل حقيقي: status=waiting و doing=null، والكارت بيقول «مستني مهمة». الحالات المسموحة: research / write / render / design / analyze / working / waiting / done.",
+  "people": [
     {
-      "id": "manager",
-      "person": "سراج",
+      "id": "serag",
+      "name": "سراج",
       "role": "المدير",
-      "function": "بيستلم كل تقرير، بيوزّع الشغل على الأدوار، وبيتابع لحد ما التسليم يخلص",
-      "status": "waiting",
-      "lead": true,
       "color": "#a78bfa",
+      "lead": true,
+      "status": "waiting",
+      "doing": null,
       "deliveries": []
     },
     {
-      "id": "researcher",
-      "person": "أدهم",
+      "id": "adham",
+      "name": "أدهم",
       "role": "الباحث",
-      "function": "بيلمّ المعلومات والحقائق والصور اللي كل فيلم أو مشروع بيتبني عليها",
-      "status": "waiting",
       "color": "#22d3ee",
+      "status": "waiting",
+      "doing": null,
       "deliveries": []
     },
     {
-      "id": "writer",
-      "person": "معاذ",
+      "id": "moaz",
+      "name": "معاذ",
       "role": "كاتب السكربت",
-      "function": "بيحوّل البحث لسكربت جاهز: مشاهد، حوار، وإيقاع من أول ثانية",
-      "status": "waiting",
       "color": "#3b82f6",
+      "status": "waiting",
+      "doing": null,
       "deliveries": []
     },
     {
-      "id": "scenes",
-      "person": null,
-      "role": "منتج المشاهد",
-      "function": "بيولّد المشاهد والصور والصوت ويجمّع المواد الخام للفيلم",
-      "status": "waiting",
-      "color": "#fb7185",
-      "deliveries": []
-    },
-    {
-      "id": "editor",
-      "person": "نها",
-      "role": "المونتير والناشر",
-      "function": "بيقطّع ويجمّع الفيديو، بيعمل الشورتس، وبينشر على القنوات",
-      "status": "waiting",
+      "id": "noha",
+      "name": "نها",
+      "role": "المونتير والناشر · مصمم الثامبنيل",
       "color": "#22c55e",
-      "deliveries": []
-    },
-    {
-      "id": "thumb",
-      "person": "نها",
-      "role": "مصمم الثامبنيل",
-      "function": "بيصمم صورة الغلاف والعنوان اللي بيوقّف المشاهد ويخليه يدوس",
       "status": "waiting",
-      "color": "#f59e0b",
+      "doing": null,
       "deliveries": []
     },
     {
-      "id": "analyst",
-      "person": "مى",
+      "id": "mai",
+      "name": "مى",
       "role": "محلل الأرقام",
-      "function": "بيقرا مشاهدات القناة والأرقام ويقول إيه اللي شغال وإيه اللي لازم يتغيّر",
-      "status": "waiting",
       "color": "#a3e635",
+      "status": "waiting",
+      "doing": null,
       "deliveries": []
     }
   ],
