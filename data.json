@@ -17,7 +17,13 @@
           "at": "2026-12-28T00:07:00+02:00"
         }
       ],
-      "photo": "img/serag.jpg"
+      "photo": "img/serag.jpg",
+      "screen": {
+        "x": 1,
+        "y": 13,
+        "w": 16,
+        "h": 40
+      }
     },
     {
       "id": "adham",
@@ -32,7 +38,13 @@
           "at": "2026-12-27T23:15:00+02:00"
         }
       ],
-      "photo": "img/adham.jpg"
+      "photo": "img/adham.jpg",
+      "screen": {
+        "x": 51,
+        "y": 41,
+        "w": 22,
+        "h": 20
+      }
     },
     {
       "id": "moaz",
@@ -47,7 +59,13 @@
           "at": "2026-12-28T00:06:00+02:00"
         }
       ],
-      "photo": "img/moaz.jpg"
+      "photo": "img/moaz.jpg",
+      "screen": {
+        "x": 0,
+        "y": 19,
+        "w": 15,
+        "h": 36
+      }
     },
     {
       "id": "noha",
@@ -62,7 +80,13 @@
           "at": "2026-12-27T23:34:00+02:00"
         }
       ],
-      "photo": "img/noha.jpg"
+      "photo": "img/noha.jpg",
+      "screen": {
+        "x": 19,
+        "y": 23,
+        "w": 33,
+        "h": 36
+      }
     },
     {
       "id": "mai",
@@ -77,7 +101,13 @@
           "at": "2026-12-28T00:10:00+02:00"
         }
       ],
-      "photo": "img/mai.jpg"
+      "photo": "img/mai.jpg",
+      "screen": {
+        "x": 0,
+        "y": 23,
+        "w": 17,
+        "h": 34
+      }
     }
   ],
   "timeline": [
