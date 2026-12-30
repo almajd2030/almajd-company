@@ -23,7 +23,7 @@ scene.background = new THREE.Color(0x0a1018);
 scene.fog = new THREE.Fog(0x080c11, 30, 55);
 
 const DBG = new URLSearchParams(location.search).has('zoom');
-const VIEW = DBG ? {h:5.2, pos:[6,7,9], at:[-5.2,0.9,-3.6]} : (MOBILE ? {h:20, pos:[6,15,17], at:[0,0.8,0.6]} : {h:16.5, pos:[7,12.5,16], at:[0,0.7,0.2]});
+const VIEW = DBG ? {h:6.5, pos:[6,7,9], at:[-9.4,0.9,-5.6]} : (MOBILE ? {h:17, pos:[7,16,18], at:[0,1.1,0.9]} : {h:22, pos:[9,15,19], at:[0,0.9,0.4]});
 const camera = new THREE.OrthographicCamera(-10,10,7,-7,0.1,140);
 camera.position.set(...VIEW.pos);
 camera.lookAt(...VIEW.at);
@@ -65,15 +65,15 @@ const box = (w,h,d,mat,x,y,z,parent)=>{
 
 /* ---------- تخطيط ---------- */
 const LAY = MOBILE ? {
-  halfW:5.7, backZ:-8.6, frontZ:9.5,
-  desks:[[-2.35,-5.4],[2.35,-5.4],[-2.35,-2.1],[2.35,-2.1],[-2.35,1.2],[2.35,1.2],[0,4.5]],
-  shelf:[-4.1,-8.0,0], cab:[4.5,-8.0], rack:[5.0,-3.4], plants:[[-5.0,7.6,0.9],[5.0,7.6,0.9]],
-  aisle:-0.45
+  halfW:5.6, backZ:-9.2, frontZ:10.4,
+  desks:[[-2.5,-6.6],[2.5,-6.6],[-2.5,-3.2],[2.5,-3.2],[-2.5,0.2],[2.5,0.2],[0,4.6]],
+  shelf:[-3.6,-8.7,0], cab:[3.9,-8.7], rack:[4.6,-1.0], plants:[[-4.8,8.6,0.9],[4.8,8.6,0.9]],
+  aisle:-1.6
 } : {
-  halfW:11.9, backZ:-8.6, frontZ:9.4,
-  desks:[[-5.2,-3.6],[0,-3.6],[5.2,-3.6],[-7.2,1.0],[-2.4,1.0],[2.4,1.0],[7.2,1.0]],
-  shelf:[-7.8,-7.9,0.1], cab:[7.6,-7.7], rack:[10.4,-4.0], plants:[[-10.4,4.6,1.05],[10.4,2.6,1.05],[-10.4,-2.6,0.85]],
-  aisle:-1.3
+  halfW:14.5, backZ:-10.5, frontZ:11.5,
+  desks:[[-9.4,-5.6],[0,-5.6],[9.4,-5.6],[-10.6,2.0],[-3.6,2.0],[3.6,2.0],[10.6,2.0]],
+  shelf:[-10.6,-9.6,0.08], cab:[10.6,-9.4], rack:[13.2,-6.4], plants:[[-13.4,6.4,1.1],[13.4,7.4,1.1],[-13.4,-3.0,0.9]],
+  aisle:-1.6
 };
 
 /* ---------- أرضية وحيطان ---------- */
@@ -113,25 +113,27 @@ lampXs.forEach(x=>{
 /* ---------- مكاتب ---------- */
 function makeDesk(x,z){
   const g = new THREE.Group(); g.position.set(x,0,z); scene.add(g);
-  box(2.0,0.09,1.0,M.wood,0,0.76,0,g);
-  [[-0.9,-0.42],[0.9,-0.42],[-0.9,0.42],[0.9,0.42]].forEach(([lx,lz])=>box(0.09,0.76,0.09,M.woodD,lx,0.38,lz,g));
-  box(0.5,0.46,0.06,M.woodD,0,0.5,0.46,g);
-  const mon = new THREE.Group(); mon.position.set(0,0.8,0.24); g.add(mon);
-  box(0.09,0.18,0.09,M.dark,0,0.09,0,mon);
-  box(1.0,0.6,0.05,M.dark,0,0.46,0,mon);
+  box(2.7,0.10,1.25,M.wood,0,0.80,0,g);
+  [[-1.22,-0.52],[1.22,-0.52],[-1.22,0.52],[1.22,0.52]].forEach(([lx,lz])=>box(0.10,0.80,0.10,M.woodD,lx,0.40,lz,g));
+  box(2.5,0.55,0.06,M.woodD,0,0.50,0.58,g);
+  // شاشة على جنب عشان الشخص يبان
+  const mon = new THREE.Group(); mon.position.set(0.62,0.85,-0.18); g.add(mon);
+  box(0.10,0.22,0.10,M.dark,0,0.11,0,mon);
+  box(1.15,0.68,0.05,M.dark,0,0.56,0,mon);
   const mat = new THREE.MeshStandardMaterial({color:0x08131c, emissive:0x2ec4ff, emissiveIntensity:0.85, roughness:0.35});
-  const scr = new THREE.Mesh(new THREE.PlaneGeometry(0.92,0.52), mat);
-  scr.position.set(0,0.46,0.032); mon.add(scr);
-  box(0.62,0.03,0.2,M.dark,0,0.81,-0.26,g);
-  const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.055,0.045,0.11,10), M.white);
-  cup.position.set(0.66,0.86,-0.22); cup.castShadow=true; g.add(cup);
-  box(0.3,0.02,0.22,M.paper,-0.62,0.82,-0.24,g);
-  const ch = new THREE.Group(); ch.position.set(0,0,-0.88); g.add(ch);
-  box(0.54,0.09,0.5,M.dark,0,0.46,0,ch);
-  box(0.54,0.56,0.07,M.dark,0,0.76,-0.25,ch);
-  box(0.06,0.44,0.06,M.metal,0,0.23,0,ch);
-  box(0.42,0.04,0.42,M.metal,0,0.03,0,ch);
-  return {screen:mat, seat:{x:x, z:z-0.88}};
+  const scr = new THREE.Mesh(new THREE.PlaneGeometry(1.05,0.58), mat);
+  scr.position.set(0,0.56,0.032); mon.add(scr);
+  box(0.66,0.03,0.22,M.dark,-0.35,0.86,0.18,g);
+  const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.06,0.05,0.12,10), M.white);
+  cup.position.set(0.95,0.91,0.26); cup.castShadow=true; g.add(cup);
+  box(0.34,0.02,0.24,M.paper,-1.0,0.86,0.30,g);
+  // كرسي
+  const ch = new THREE.Group(); ch.position.set(-0.15,0,-1.05); g.add(ch);
+  box(0.62,0.10,0.58,M.dark,0,0.48,0,ch);
+  box(0.62,0.62,0.08,M.dark,0,0.80,-0.30,ch);
+  box(0.07,0.46,0.07,M.metal,0,0.24,0,ch);
+  box(0.48,0.05,0.48,M.metal,0,0.03,0,ch);
+  return {screen:mat, seat:{x:x-0.15, z:z-1.05}};
 }
 const desks = LAY.desks.map(([x,z])=>makeDesk(x,z));
 
@@ -181,13 +183,12 @@ LAY.plants.forEach(([x,z,s])=>plant(x,z,s));
 const MODEL_FILES = {
   girl:'models/opt/anime-gamer-girl.glb',
   soldier:'models/opt/low-poly-soldier.glb',
-  samurai:'models/opt/samurai-warrior-character.glb',
-  vanguard:'models/opt/threejs-soldier.glb'
+  samurai:'models/opt/samurai-warrior-character.glb'
 };
 const LOOK = {
   serag:{m:'samurai', tint:null},
-  adham:{m:'vanguard', tint:0x8fc4ff},
-  moaz:{m:'soldier', tint:0x9ed8ff},
+  adham:{m:'soldier', tint:0x7fc4ff},
+  moaz:{m:'soldier', tint:null},
   noha:{m:'girl', tint:null},
   mai:{m:'girl', tint:0xffcf9a}
 };
@@ -212,7 +213,7 @@ function makeChar(desk, i, gltf, tint, info){
   const root = skeletonClone(gltf.scene);
   const bb = new THREE.Box3().setFromObject(root);
   const h = Math.max(0.5, bb.max.y - bb.min.y);
-  const s = 1.72/h;
+  const s = 1.60/h;
   root.scale.setScalar(s);
   root.traverse(o=>{
     if(o.isMesh){
@@ -254,7 +255,8 @@ function makeChar(desk, i, gltf, tint, info){
   holder.position.copy(ch.pos);
   const el = document.createElement('div');
   el.className='tag';
-  el.innerHTML = '<i></i><b>'+info.person+'</b><span>'+info.role+'</span>';
+  el.innerHTML = '<i></i><b>'+info.person+'</b><span class="role">'+info.role+'</span>';
+  el.title = info.person+' · '+info.role;
   roomEl.appendChild(el); ch.label = el; labels.push(ch);
   chars.push(ch);
   return ch;
@@ -369,7 +371,7 @@ function updateChar(ch, i, dt){
     ch.wait -= dt;
     if(ch.wait<=0) nextTask(ch, i);
   }
-  ch.holder.position.set(ch.pos.x, ch.sit? -0.44 : 0, ch.pos.z);
+  ch.holder.position.set(ch.pos.x, ch.sit? -0.42 : 0, ch.pos.z);
   if(ch.sit) ch.holder.rotation.y = 0;
   ch.mixer.update(dt);
   if(ch.sit){
@@ -384,16 +386,31 @@ function updateChar(ch, i, dt){
   }
 }
 
+const scrPos = new Map();
 function updateLabel(ch){
-  if(!ch.bones.hips) return;
-  ch.bones.hips.getWorldPosition(tmpV);
-  tmpV.y += 0.62;
+  tmpV.set(ch.seat.x, 1.62, ch.seat.z);
   tmpV.project(camera);
   const w = cv.clientWidth, h = cv.clientHeight;
   const x = (tmpV.x*0.5+0.5)*w, y = (-tmpV.y*0.5+0.5)*h;
+  scrPos.set(ch, {x,y});
   ch.label.style.transform = 'translate(-50%,-100%) translate('+x.toFixed(1)+'px,'+y.toFixed(1)+'px)';
   ch.label.style.opacity = (tmpV.z>1||tmpV.z<-1)?0:1;
 }
+let hoverCh = null;
+function pointerMove(ev){
+  const r = cv.getBoundingClientRect();
+  const px = ev.clientX-r.left, py = ev.clientY-r.top;
+  let best=null, bd=1e9;
+  scrPos.forEach((p,ch)=>{ const d=Math.hypot(p.x-px,p.y-py); if(d<bd){bd=d;best=ch;} });
+  const next = bd < 90 ? best : null;
+  if(next!==hoverCh){
+    if(hoverCh) hoverCh.label.classList.remove('hi');
+    hoverCh = next;
+    if(hoverCh) hoverCh.label.classList.add('hi');
+  }
+}
+cv.addEventListener('pointermove', pointerMove);
+cv.addEventListener('pointerdown', pointerMove);
 
 /* ---------- بيانات ---------- */
 function AR(n){return String(n).replace(/[0-9]/g,d=>'٠١٢٣٤٥٦٧٨٩'[+d]);}
