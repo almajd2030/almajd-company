@@ -23,7 +23,8 @@ scene.background = new THREE.Color(0x0a1018);
 scene.fog = new THREE.Fog(0x080c11, 30, 55);
 
 const DBG = new URLSearchParams(location.search).has('zoom');
-const VIEW = DBG ? {h:6.5, pos:[6,7,9], at:[-9.4,0.9,-5.6]} : (MOBILE ? {h:17, pos:[7,16,18], at:[0,1.1,0.9]} : {h:22, pos:[9,15,19], at:[0,0.9,0.4]});
+const REC = new URLSearchParams(location.search).has('rec');
+const VIEW = DBG ? {h:6.5, pos:[6,7,9], at:[-9.4,0.9,-5.6]} : (MOBILE ? {h:16, pos:[7,12,18], at:[0,1.1,0.6]} : {h:21, pos:[10,10.5,20], at:[0,1.0,0.2]});
 const camera = new THREE.OrthographicCamera(-10,10,7,-7,0.1,140);
 camera.position.set(...VIEW.pos);
 camera.lookAt(...VIEW.at);
@@ -113,11 +114,11 @@ lampXs.forEach(x=>{
 /* ---------- مكاتب ---------- */
 function makeDesk(x,z){
   const g = new THREE.Group(); g.position.set(x,0,z); scene.add(g);
-  box(2.7,0.10,1.25,M.wood,0,0.80,0,g);
-  [[-1.22,-0.52],[1.22,-0.52],[-1.22,0.52],[1.22,0.52]].forEach(([lx,lz])=>box(0.10,0.80,0.10,M.woodD,lx,0.40,lz,g));
-  box(2.5,0.55,0.06,M.woodD,0,0.50,0.58,g);
+  box(2.7,0.09,1.10,M.wood,0,0.74,0,g);
+  [[-1.22,-0.46],[1.22,-0.46],[-1.22,0.46],[1.22,0.46]].forEach(([lx,lz])=>box(0.10,0.80,0.10,M.woodD,lx,0.40,lz,g));
+  box(2.5,0.20,0.05,M.woodD,0,0.62,-0.50,g);
   // شاشة على جنب عشان الشخص يبان
-  const mon = new THREE.Group(); mon.position.set(0.62,0.85,-0.18); mon.rotation.y = Math.PI + 0.28; g.add(mon);
+  const mon = new THREE.Group(); mon.position.set(0.62,0.79,-0.16); mon.rotation.y = Math.PI + 0.28; g.add(mon);
   box(0.10,0.22,0.10,M.dark,0,0.11,0,mon);
   box(1.15,0.68,0.05,M.dark,0,0.56,0,mon);
   const mat = new THREE.MeshStandardMaterial({color:0x08131c, emissive:0x2ec4ff, emissiveIntensity:0.85, roughness:0.35});
@@ -125,17 +126,17 @@ function makeDesk(x,z){
   scr.position.set(0,0.56,0.032); mon.add(scr);
   const backGlow = new THREE.Mesh(new THREE.PlaneGeometry(0.95,0.5), new THREE.MeshStandardMaterial({color:0x0b2233, emissive:0x1e7fa8, emissiveIntensity:0.5, roughness:0.5}));
   backGlow.position.set(0,0.56,-0.031); backGlow.rotation.y = Math.PI; mon.add(backGlow);
-  box(0.66,0.03,0.22,M.dark,-0.28,0.86,-0.22,g);
+  box(0.66,0.03,0.22,M.dark,-0.28,0.80,-0.20,g);
   const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.06,0.05,0.12,10), M.white);
-  cup.position.set(0.95,0.91,0.26); cup.castShadow=true; g.add(cup);
-  box(0.34,0.02,0.24,M.paper,-1.0,0.86,0.30,g);
+  cup.position.set(0.95,0.85,0.24); cup.castShadow=true; g.add(cup);
+  box(0.34,0.02,0.24,M.paper,-1.0,0.80,0.26,g);
   // كرسي
-  const ch = new THREE.Group(); ch.position.set(-0.15,0,-1.05); g.add(ch);
+  const ch = new THREE.Group(); ch.position.set(-0.15,0,-0.92); g.add(ch);
   box(0.62,0.10,0.58,M.dark,0,0.48,0,ch);
   box(0.62,0.62,0.08,M.dark,0,0.80,-0.30,ch);
   box(0.07,0.46,0.07,M.metal,0,0.24,0,ch);
   box(0.48,0.05,0.48,M.metal,0,0.03,0,ch);
-  return {screen:mat, seat:{x:x-0.15, z:z-1.05}};
+  return {screen:mat, seat:{x:x-0.15, z:z-0.92}};
 }
 const desks = LAY.desks.map(([x,z])=>makeDesk(x,z));
 
@@ -180,6 +181,54 @@ function plant(x,z,s){
   return g;
 }
 LAY.plants.forEach(([x,z,s])=>plant(x,z,s));
+// طابعة وصناديق ورق على الأرض
+(function(){
+  const g=new THREE.Group(); g.position.set(LAY.cab[0]-2.2,0,LAY.cab[1]+0.4); scene.add(g);
+  box(0.9,0.75,0.7,M.woodD,0,0.38,0,g);
+  box(0.8,0.08,0.6,M.dark,0,0.80,0,g);
+  box(0.7,0.05,0.45,M.paper,0,0.86,0.02,g);
+  const p2=new THREE.Group(); p2.position.set(LAY.shelf[0]+2.0,0,LAY.shelf[1]+1.0); scene.add(p2);
+  box(0.7,0.5,0.5,M.paper,0,0.25,0,p2); box(0.66,0.45,0.46,M.wood,0.05,0.70,0.02,p2);
+})();
+// رفوف إضافية على الحيطة الجانبية
+makeShelf(LAY.halfW-0.35, 5.2, -Math.PI/2);
+makeShelf(LAY.halfW-0.35, 8.4, -Math.PI/2);
+
+/* ---------- لوحة بيانات على الحيطة (أرقام حقيقية بتتحدّث) ---------- */
+const boardCv = document.createElement('canvas');
+boardCv.width = 640; boardCv.height = 360;
+const boardTex = new THREE.CanvasTexture(boardCv);
+boardTex.colorSpace = THREE.SRGBColorSpace;
+const boardMesh = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 2.02), new THREE.MeshBasicMaterial({map:boardTex, toneMapped:false}));
+boardMesh.position.set(4.9, 2.62, LAY.backZ + 0.12);
+scene.add(boardMesh);
+function arNum(n){ return String(n).replace(/[0-9]/g, d=>'٠١٢٣٤٥٦٧٨٩'[+d]); }
+let boardLast = 0;
+function drawBoard(){
+  const g = boardCv.getContext('2d');
+  const w = boardCv.width, h = boardCv.height;
+  g.fillStyle = '#08131c'; g.fillRect(0,0,w,h);
+  g.strokeStyle = '#1e7fa8'; g.lineWidth = 4; g.strokeRect(6,6,w-12,h-12);
+  g.fillStyle = '#8fd8ff'; g.font = '600 26px sans-serif'; g.textAlign = 'right';
+  g.fillText('متابعة الفريق', w-24, 46);
+  const list = chars.length ? chars : [];
+  const maxN = Math.max(1, ...list.map(c=>c.done||0));
+  list.forEach((c, i)=>{
+    const y = 84 + i*38;
+    g.fillStyle = '#9fb6c9'; g.font = '500 20px sans-serif';
+    g.fillText(c.info.person, w-24, y+6);
+    const bw = (w-260) * ((c.done||0)/maxN);
+    g.fillStyle = '#12313f'; g.fillRect(150, y-14, w-260, 20);
+    g.fillStyle = c.sit ? '#2ec4ff' : '#57e39b'; g.fillRect(150, y-14, Math.max(6,bw), 20);
+    g.fillStyle = '#cfe8ff'; g.font = '500 18px sans-serif';
+    g.fillText(arNum(c.done||0), 140, y+2);
+  });
+  g.fillStyle = '#57e39b'; g.beginPath(); g.arc(34, 40, 7, 0, Math.PI*2); g.fill();
+  g.fillStyle = '#7fe3b0'; g.font = '500 18px sans-serif'; g.textAlign = 'left';
+  g.fillText('حي', 48, 47);
+  boardTex.needsUpdate = true;
+}
+
 
 /* ---------- الشخصيات ---------- */
 const MODEL_FILES = {
@@ -289,6 +338,8 @@ function setAnim(ch, name){
 }
 
 /* ---------- حركة ---------- */
+const DBG2 = new URLSearchParams(location.search).has('dbg');
+window.__chars = chars;
 let walkers = 0;
 const MAXWALK = 3;
 let lastWalkT = 0;
@@ -317,50 +368,83 @@ function goHome(ch, then){
   routeTo(ch, ch.seat.x, ch.seat.z);
   ch.after = ()=>{ ch.sit = true; ch.wait = 5 + Math.random()*6; if(then) then(); };
 }
+const spots = { shelf:new Set(), cab:new Set(), desk:new Set() };
+function bump(ch){ ch.done = (ch.done||0)+1; }
+function takeSpot(kind, n){
+  for(let i=0;i<(n||3);i++){ if(!spots[kind].has(i)){ spots[kind].add(i); return {kind, i}; } }
+  return null;
+}
+function freeSpot(k){ if(k) spots[k.kind].delete(k.i); }
+
+/* نقطة وقوف على الأرض جنب رف الأرشيف */
+function shelfSpot(slot){
+  return {x: LAY.shelf[0] - 0.9 + slot*0.9, z: LAY.shelf[1] + 1.25};
+}
+function cabSpot(slot){
+  return {x: LAY.cab[0] - 0.5 + slot*0.5, z: LAY.cab[1] + 1.2};
+}
+
+/* تسليم ورقة: يمشي لحد مكتب زميله، يسلّمه، يرجع يقعد */
+function doHandoff(ch, i){
+  const others = chars.filter(c=>c!==ch && (c.sit || c.state==='sit'));
+  if(!others.length) return false;
+  const to = others[(i+3)%others.length];
+  ch.carrying = true;
+  routeTo(ch, to.seat.x + 1.15, to.seat.z + 0.45);
+  ch.after = ()=>{
+    ch.actDur = 1.3; ch.state='act'; ch.actT=1.3;
+    ch.after = ()=>{
+      bump(ch); bump(to);
+      ch.carrying = false; to.carrying = true;   // الورقة بقت في إيده
+      ch.actDur = 0.5; ch.state='act'; ch.actT=0.5;
+      ch.after = ()=>{
+        to.carrying = false;
+        to.wait = Math.min(to.wait, 1.2);          // اللي استلم يمشي بمهمته
+        goHome(ch);
+      };
+    };
+  };
+  return true;
+}
+
 function nextTask(ch, i){
-  ch.wait = 2.2 + Math.random()*2.6;
-  if(walkers >= MAXWALK){ ch.wait = 0.9; return; }
+  ch.wait = 2.0 + Math.random()*2.4;
+  if(walkers >= MAXWALK){ ch.wait = 0.8; return; }
   const working = ON.includes(ch.info.status);
   const r = Math.random();
-  if(working && r < 0.42){
+
+  if(r < 0.34 && doHandoff(ch, i)) return;
+
+  if(r < 0.56){
     const key = takeSpot('shelf');
-    if(!key) return;
-    const s = shelfFront();
-    routeTo(ch, s.x + (i%2)*0.8, s.z);
+    if(!key){ ch.wait = 0.9; return; }
+    const p = shelfSpot(key.i);
+    routeTo(ch, p.x, p.z);
     ch.after = ()=>{
-      ch.carrying = true; ch.actDur = 0.9; ch.state='act'; ch.actT=0.9;
-      ch.after = ()=>{ ch.carrying=false; freeSpot(key); goHome(ch); };
+      ch.carrying = true; ch.actDur = 1.0; ch.state='act'; ch.actT=1.0;
+      ch.after = ()=>{ bump(ch); freeSpot(key); goHome(ch); };
     };
-  } else if(working && r < 0.72){
-    const nxt = chars[(i+1)%chars.length];
-    if(!nxt) return;
-    ch.carrying = true;
-    routeTo(ch, nxt.seat.x + 1.0, nxt.seat.z + 0.5);
-    ch.after = ()=>{
-      ch.carrying = false; nxt.carrying = true;
-      ch.actDur = 1.0; ch.state='act'; ch.actT=1.0;
-      ch.after = ()=>{ nxt.carrying=false; goHome(ch); };
-    };
-  } else if(r < 0.88){
-    const key = takeSpot('shelf2');
-    if(!key) return;
-    const s = shelfFront();
-    ch.carrying = true;
-    routeTo(ch, s.x - 0.9, s.z + 0.6);
-    ch.after = ()=>{
-      ch.carrying = false; ch.actDur = 1.0; ch.state='act'; ch.actT=1.0;
-      ch.after = ()=>{ freeSpot(key); goHome(ch); };
-    };
-  } else {
-    const key = takeSpot('cab');
-    if(!key) return;
-    const c = cabFront();
-    routeTo(ch, c.x, c.z);
-    ch.after = ()=>{
-      ch.carrying = true; ch.actDur = 0.8; ch.state='act'; ch.actT=0.8;
-      ch.after = ()=>{ ch.carrying=false; freeSpot(key); goHome(ch); };
-    };
+    return;
   }
+  if(r < 0.76){
+    const key = takeSpot('cab');
+    if(!key){ ch.wait = 0.9; return; }
+    const p = cabSpot(key.i);
+    routeTo(ch, p.x, p.z);
+    ch.after = ()=>{
+      ch.actDur = 1.0; ch.state='act'; ch.actT=1.0;
+      ch.after = ()=>{ bump(ch); ch.carrying = true; freeSpot(key); goHome(ch); };
+    };
+    return;
+  }
+  // جولة على الغرفة: يمر على مكاتب الفريق
+  const target = chars[(i+2)%chars.length];
+  if(!target){ ch.wait = 1; return; }
+  routeTo(ch, target.seat.x - 1.2, target.seat.z + 0.6);
+  ch.after = ()=>{
+    ch.actDur = 0.8; ch.state='act'; ch.actT=0.8;
+    ch.after = ()=>{ goHome(ch); };
+  };
 }
 
 const clock = new THREE.Clock();
@@ -532,6 +616,33 @@ function loop(){
   if(window.__ready && walkers === 0 && performance.now()-lastWalkT > 4500){
     const seated = chars.filter(c=>c.sit && c.state==='sit');
     if(seated.length){ const pick = seated[Math.floor(Math.random()*seated.length)]; pick.wait = 0; }
+  }
+  if(DBG2 && (performance.now()|0)%1000 < 20){
+    document.title = chars.map(c=>c.info.person+':'+c.state+':y'+c.holder.position.y.toFixed(2)+':x'+c.pos.x.toFixed(1)+',z'+c.pos.z.toFixed(1)).join(' | ');
+  }
+  if(performance.now() - boardLast > 900){ boardLast = performance.now(); drawBoard(); }
+  if(REC && window.__ready && !window.__recStarted){
+    window.__recStarted = true;
+    setTimeout(()=>{
+      try{
+        const stream = cv.captureStream(30);
+        const mime = MediaRecorder.isTypeSupported('video/webm;codecs=vp9') ? 'video/webm;codecs=vp9' : 'video/webm';
+        const rec = new MediaRecorder(stream, {mimeType:mime, videoBitsPerSecond: 8000000});
+        const chunks = [];
+        rec.ondataavailable = e=>{ if(e.data.size) chunks.push(e.data); };
+        rec.onstop = async ()=>{
+          const blob = new Blob(chunks, {type:'video/webm'});
+          const r = cv.getBoundingClientRect();
+          try{
+            await fetch('/upload', {method:'POST', body: blob});
+            await fetch('/rect', {method:'POST', body: JSON.stringify({x:r.x, y:r.y, w:r.width, h:r.height, cw:cv.width, ch:cv.height, win:[innerWidth, innerHeight]})});
+          }catch(e){ document.title = 'UPLOAD_FAIL '+e; }
+          setTimeout(()=>{ window.close(); }, 500);
+        };
+        rec.start();
+        setTimeout(()=>rec.stop(), 24000);
+      }catch(e){ document.title = 'REC_FAIL '+e; }
+    }, 3000);
   }
   // الملف في إيد اللي شايله
   const carrier = chars.find(c=>c.carrying && c.bones.rHand);
