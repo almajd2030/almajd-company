@@ -24,7 +24,7 @@ scene.fog = new THREE.Fog(0x080c11, 30, 55);
 
 const DBG = new URLSearchParams(location.search).has('zoom');
 const REC = new URLSearchParams(location.search).has('rec');
-const VIEW = DBG ? {h:6.5, pos:[6,7,9], at:[-9.4,0.9,-5.6]} : (MOBILE ? {h:16, pos:[7,12,18], at:[0,1.1,0.6]} : {h:21, pos:[10,10.5,20], at:[0,1.0,0.2]});
+const VIEW = DBG ? {h:6.5, pos:[6,7,9], at:[-9.4,0.9,-5.6]} : (MOBILE ? {h:16, pos:[7,12,18], at:[0,1.1,0.6]} : {h:20, pos:[10,9.0,21], at:[0,1.0,0.1]});
 const camera = new THREE.OrthographicCamera(-10,10,7,-7,0.1,140);
 camera.position.set(...VIEW.pos);
 camera.lookAt(...VIEW.at);
@@ -114,11 +114,11 @@ lampXs.forEach(x=>{
 /* ---------- مكاتب ---------- */
 function makeDesk(x,z){
   const g = new THREE.Group(); g.position.set(x,0,z); scene.add(g);
-  box(2.7,0.09,1.10,M.wood,0,0.74,0,g);
+  box(2.7,0.09,1.05,M.wood,0,0.78,0,g);
   [[-1.22,-0.46],[1.22,-0.46],[-1.22,0.46],[1.22,0.46]].forEach(([lx,lz])=>box(0.10,0.80,0.10,M.woodD,lx,0.40,lz,g));
   box(2.5,0.20,0.05,M.woodD,0,0.62,-0.50,g);
   // شاشة على جنب عشان الشخص يبان
-  const mon = new THREE.Group(); mon.position.set(0.62,0.79,-0.16); mon.rotation.y = Math.PI + 0.28; g.add(mon);
+  const mon = new THREE.Group(); mon.position.set(0.62,0.83,-0.16); mon.rotation.y = Math.PI + 0.28; g.add(mon);
   box(0.10,0.22,0.10,M.dark,0,0.11,0,mon);
   box(1.15,0.68,0.05,M.dark,0,0.56,0,mon);
   const mat = new THREE.MeshStandardMaterial({color:0x08131c, emissive:0x2ec4ff, emissiveIntensity:0.85, roughness:0.35});
@@ -131,12 +131,12 @@ function makeDesk(x,z){
   cup.position.set(0.95,0.85,0.24); cup.castShadow=true; g.add(cup);
   box(0.34,0.02,0.24,M.paper,-1.0,0.80,0.26,g);
   // كرسي
-  const ch = new THREE.Group(); ch.position.set(-0.15,0,-0.92); g.add(ch);
+  const ch = new THREE.Group(); ch.position.set(-0.15,0,-0.78); g.add(ch);
   box(0.62,0.10,0.58,M.dark,0,0.48,0,ch);
   box(0.62,0.62,0.08,M.dark,0,0.80,-0.30,ch);
   box(0.07,0.46,0.07,M.metal,0,0.24,0,ch);
   box(0.48,0.05,0.48,M.metal,0,0.03,0,ch);
-  return {screen:mat, seat:{x:x-0.15, z:z-0.92}};
+  return {screen:mat, seat:{x:x-0.15, z:z-0.78}};
 }
 const desks = LAY.desks.map(([x,z])=>makeDesk(x,z));
 
@@ -314,7 +314,7 @@ function makeChar(desk, i, gltf, tint, info){
   const ch = {
     info, root, holder, mixer, actions, bones, sit:true, state:'sit', wait:2+i*1.4,
     pos:new THREE.Vector3(seat.x,0,seat.z), path:[], dir:new THREE.Vector2(0,1), idx:i,
-    seat, seatFace:0, carrying:false, after:null, actT:0, actDur:0.8, label:null, cur:'idle'
+    seat, stand:{x:seat.x+0.95, z:seat.z+0.32}, seatFace:0, carrying:false, after:null, actT:0, actDur:0.8, label:null, cur:'idle'
   };
   holder.position.copy(ch.pos);
   const el = document.createElement('div');
@@ -341,7 +341,7 @@ function setAnim(ch, name){
 const DBG2 = new URLSearchParams(location.search).has('dbg');
 window.__chars = chars;
 let walkers = 0;
-const MAXWALK = 3;
+const MAXWALK = 2;
 let lastWalkT = 0;
 const SIT_Y = -0.02;
 function routeTo(ch, tx, tz){
@@ -365,8 +365,8 @@ function shelfFront(){ return {x:LAY.shelf[0], z:LAY.shelf[1]+1.15}; }
 function cabFront(){ return {x:LAY.cab[0], z:LAY.cab[1]+1.15}; }
 
 function goHome(ch, then){
-  routeTo(ch, ch.seat.x, ch.seat.z);
-  ch.after = ()=>{ ch.sit = true; ch.wait = 5 + Math.random()*6; if(then) then(); };
+  routeTo(ch, ch.stand.x, ch.stand.z);
+  ch.after = ()=>{ ch.sit = true; ch.wait = 3.4 + Math.random()*3.2; if(then) then(); };
 }
 const spots = { shelf:new Set(), cab:new Set(), desk:new Set() };
 function bump(ch){ ch.done = (ch.done||0)+1; }
@@ -408,7 +408,7 @@ function doHandoff(ch, i){
 }
 
 function nextTask(ch, i){
-  ch.wait = 2.0 + Math.random()*2.4;
+  ch.wait = 3.4 + Math.random()*3.2;
   if(walkers >= MAXWALK){ ch.wait = 0.8; return; }
   const working = ON.includes(ch.info.status);
   const r = Math.random();
@@ -613,7 +613,7 @@ function loop(){
   acc += dt;
   chars.forEach((ch,i)=>{ if(window.__ready) updateChar(ch,i,dt); });
   if(walkers>0 && performance.now()-lastWalkT > 4000){ walkers = 0; }
-  if(window.__ready && walkers === 0 && performance.now()-lastWalkT > 4500){
+  if(window.__ready && walkers === 0 && performance.now()-lastWalkT > 8000){
     const seated = chars.filter(c=>c.sit && c.state==='sit');
     if(seated.length){ const pick = seated[Math.floor(Math.random()*seated.length)]; pick.wait = 0; }
   }
