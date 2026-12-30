@@ -288,54 +288,58 @@ function routeTo(ch, tx, tz){
     pts.push({x:tx, z:a});
   }
   pts.push({x:tx, z:tz});
+  if(ch.state!=='walk'){ walkers++; }
   ch.path = pts; ch.state = 'walk';
 }
 function shelfFront(){ return {x:LAY.shelf[0], z:LAY.shelf[1]+1.15}; }
 function cabFront(){ return {x:LAY.cab[0], z:LAY.cab[1]+1.15}; }
 
+function goHome(ch, then){
+  routeTo(ch, ch.seat.x, ch.seat.z);
+  ch.after = ()=>{ ch.sit = true; ch.wait = 5 + Math.random()*6; if(then) then(); };
+}
 function nextTask(ch, i){
-  ch.wait = 4 + (ch.idx%5)*1.7 + Math.random()*5;
+  ch.wait = 6 + Math.random()*7;
+  if(walkers >= MAXWALK) return;
   const working = ON.includes(ch.info.status);
   const r = Math.random();
-  if(working && r < 0.45){
+  if(working && r < 0.42){
+    const key = takeSpot('shelf');
+    if(!key) return;
     const s = shelfFront();
-    routeTo(ch, s.x + (i%3-1)*0.5, s.z);
+    routeTo(ch, s.x + (i%2)*0.8, s.z);
     ch.after = ()=>{
       ch.carrying = true; ch.actDur = 0.9; ch.state='act'; ch.actT=0.9;
-      ch.after = ()=>{
-        ch.carrying = false;
-        routeTo(ch, ch.seat.x, ch.seat.z);
-        ch.after = ()=>{ ch.sit = true; ch.wait = 3+Math.random()*4; };
-      };
+      ch.after = ()=>{ ch.carrying=false; freeSpot(key); goHome(ch); };
     };
   } else if(working && r < 0.72){
     const nxt = chars[(i+1)%chars.length];
+    if(!nxt) return;
     ch.carrying = true;
-    routeTo(ch, nxt.seat.x + 0.9, nxt.seat.z + 0.4);
+    routeTo(ch, nxt.seat.x + 1.0, nxt.seat.z + 0.5);
     ch.after = ()=>{
-      ch.carrying = false;
-      nxt.carrying = true;
-      ch.actDur = 1.1; ch.state='act'; ch.actT=1.1;
-      ch.after = ()=>{
-        nxt.carrying = false;
-        routeTo(ch, ch.seat.x, ch.seat.z);
-        ch.after = ()=>{ ch.sit = true; };
-      };
+      ch.carrying = false; nxt.carrying = true;
+      ch.actDur = 1.0; ch.state='act'; ch.actT=1.0;
+      ch.after = ()=>{ nxt.carrying=false; goHome(ch); };
     };
   } else if(r < 0.88){
+    const key = takeSpot('shelf2');
+    if(!key) return;
     const s = shelfFront();
     ch.carrying = true;
-    routeTo(ch, s.x + 0.6, s.z);
+    routeTo(ch, s.x - 0.9, s.z + 0.6);
     ch.after = ()=>{
       ch.carrying = false; ch.actDur = 1.0; ch.state='act'; ch.actT=1.0;
-      ch.after = ()=>{ routeTo(ch, ch.seat.x, ch.seat.z); ch.after = ()=>{ ch.sit=true; }; };
+      ch.after = ()=>{ freeSpot(key); goHome(ch); };
     };
   } else {
+    const key = takeSpot('cab');
+    if(!key) return;
     const c = cabFront();
-    routeTo(ch, c.x + (i%2)*0.5, c.z);
+    routeTo(ch, c.x, c.z);
     ch.after = ()=>{
       ch.carrying = true; ch.actDur = 0.8; ch.state='act'; ch.actT=0.8;
-      ch.after = ()=>{ routeTo(ch, ch.seat.x, ch.seat.z); ch.after = ()=>{ ch.carrying=false; ch.sit=true; }; };
+      ch.after = ()=>{ ch.carrying=false; freeSpot(key); goHome(ch); };
     };
   }
 }
@@ -352,7 +356,7 @@ function updateChar(ch, i, dt){
       const dx = t.x-ch.pos.x, dz = t.z-ch.pos.z;
       const d = Math.hypot(dx,dz);
       const sp = 1.25*dt;
-      if(d < sp){ ch.pos.x=t.x; ch.pos.z=t.z; ch.path.shift(); }
+      if(d < sp){ ch.pos.x=t.x; ch.pos.z=t.z; ch.path.shift(); if(!ch.path.length) walkers = Math.max(0, walkers-1); }
       else { ch.pos.x += dx/d*sp; ch.pos.z += dz/d*sp; }
       if(d>0.001){ ch.dir.set(dx/d, dz/d); }
       ch.holder.rotation.y = Math.atan2(ch.dir.x, ch.dir.y);
@@ -369,6 +373,7 @@ function updateChar(ch, i, dt){
     if(ch.wait<=0) nextTask(ch, i);
   } else {
     setAnim(ch,'idle');
+    if(!ch.sit && !ch.path.length && !ch.after){ goHome(ch); }
     ch.wait -= dt;
     if(ch.wait<=0) nextTask(ch, i);
   }
