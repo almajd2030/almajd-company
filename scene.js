@@ -117,13 +117,15 @@ function makeDesk(x,z){
   [[-1.22,-0.52],[1.22,-0.52],[-1.22,0.52],[1.22,0.52]].forEach(([lx,lz])=>box(0.10,0.80,0.10,M.woodD,lx,0.40,lz,g));
   box(2.5,0.55,0.06,M.woodD,0,0.50,0.58,g);
   // شاشة على جنب عشان الشخص يبان
-  const mon = new THREE.Group(); mon.position.set(0.62,0.85,-0.18); g.add(mon);
+  const mon = new THREE.Group(); mon.position.set(0.62,0.85,-0.18); mon.rotation.y = Math.PI + 0.28; g.add(mon);
   box(0.10,0.22,0.10,M.dark,0,0.11,0,mon);
   box(1.15,0.68,0.05,M.dark,0,0.56,0,mon);
   const mat = new THREE.MeshStandardMaterial({color:0x08131c, emissive:0x2ec4ff, emissiveIntensity:0.85, roughness:0.35});
   const scr = new THREE.Mesh(new THREE.PlaneGeometry(1.05,0.58), mat);
   scr.position.set(0,0.56,0.032); mon.add(scr);
-  box(0.66,0.03,0.22,M.dark,-0.35,0.86,0.18,g);
+  const backGlow = new THREE.Mesh(new THREE.PlaneGeometry(0.95,0.5), new THREE.MeshStandardMaterial({color:0x0b2233, emissive:0x1e7fa8, emissiveIntensity:0.5, roughness:0.5}));
+  backGlow.position.set(0,0.56,-0.031); backGlow.rotation.y = Math.PI; mon.add(backGlow);
+  box(0.66,0.03,0.22,M.dark,-0.28,0.86,-0.22,g);
   const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.06,0.05,0.12,10), M.white);
   cup.position.set(0.95,0.91,0.26); cup.castShadow=true; g.add(cup);
   box(0.34,0.02,0.24,M.paper,-1.0,0.86,0.30,g);
@@ -195,6 +197,18 @@ const LOOK = {
 const loader = new GLTFLoader();
 const cache = {};
 const loading = [];
+let SIT = null;
+function buildClip(name, data){
+  const tracks = [], fps = data.fps;
+  for(const [bone, v] of Object.entries(data.bones)){
+    const n = v.q.length, times = new Float32Array(n);
+    for(let i=0;i<n;i++) times[i] = i/fps;
+    tracks.push(new THREE.QuaternionKeyframeTrack(bone+'.quaternion', times, Float32Array.from(v.q.flat())));
+    if(v.p) tracks.push(new THREE.VectorKeyframeTrack(bone+'.position', times.slice(), Float32Array.from(v.p.flat())));
+  }
+  return new THREE.AnimationClip(name, data.duration, tracks);
+}
+loading.push(fetch('models/anims/sit.json').then(r=>r.json()).then(d=>{ SIT = buildClip('sit', d); }).catch(e=>console.warn('sit clip fail', e)));
 for(const [k,url] of Object.entries(MODEL_FILES)){
   loading.push(new Promise(res=>loader.load(url, g=>{cache[k]=g; res();}, undefined, e=>{console.warn('model fail',k,e); res();})));
 }
@@ -233,6 +247,7 @@ function makeChar(desk, i, gltf, tint, info){
     walk: clips['walk']||clips['Walk']||clips['Run']||gltf.animations[0],
     type: clips['drumming']||clips['idle-a']||clips['Idle']||gltf.animations[0]
   };
+  if(SIT) A.sit = SIT;
   const actions = {};
   for(const [k,clip] of Object.entries(A)){ if(clip){ const a=mixer.clipAction(clip); a.loop=THREE.LoopRepeat; a.enabled=true; a.setEffectiveWeight(k==='idle'?1:0); a.play(); actions[k]=a; } }
   const bones = {
@@ -250,7 +265,7 @@ function makeChar(desk, i, gltf, tint, info){
   const ch = {
     info, root, holder, mixer, actions, bones, sit:true, state:'sit', wait:2+i*1.4,
     pos:new THREE.Vector3(seat.x,0,seat.z), path:[], dir:new THREE.Vector2(0,1), idx:i,
-    seat, carrying:false, after:null, actT:0, actDur:0.8, label:null, cur:'idle'
+    seat, seatFace:0, carrying:false, after:null, actT:0, actDur:0.8, label:null, cur:'idle'
   };
   holder.position.copy(ch.pos);
   const el = document.createElement('div');
@@ -274,6 +289,10 @@ function setAnim(ch, name){
 }
 
 /* ---------- حركة ---------- */
+let walkers = 0;
+const MAXWALK = 3;
+let lastWalkT = 0;
+const SIT_Y = -0.02;
 function routeTo(ch, tx, tz){
   const lane = (ch.idx%3-1)*0.5;
   const a = LAY.aisle + lane, pts = [];
@@ -299,8 +318,8 @@ function goHome(ch, then){
   ch.after = ()=>{ ch.sit = true; ch.wait = 5 + Math.random()*6; if(then) then(); };
 }
 function nextTask(ch, i){
-  ch.wait = 6 + Math.random()*7;
-  if(walkers >= MAXWALK) return;
+  ch.wait = 2.2 + Math.random()*2.6;
+  if(walkers >= MAXWALK){ ch.wait = 0.9; return; }
   const working = ON.includes(ch.info.status);
   const r = Math.random();
   if(working && r < 0.42){
@@ -369,7 +388,7 @@ function updateChar(ch, i, dt){
     if(ch.actT<=0){ ch.state='idle'; const f=ch.after; ch.after=null; if(f) f(); }
   } else if(ch.sit){
     ch.wait -= dt;
-    setAnim(ch, ON.includes(ch.info.status) ? 'type' : 'idle');
+    setAnim(ch, SIT ? 'sit' : (ON.includes(ch.info.status) ? 'type' : 'idle'));
     if(ch.wait<=0) nextTask(ch, i);
   } else {
     setAnim(ch,'idle');
@@ -377,18 +396,15 @@ function updateChar(ch, i, dt){
     ch.wait -= dt;
     if(ch.wait<=0) nextTask(ch, i);
   }
-  ch.holder.position.set(ch.pos.x, ch.sit? -0.42 : 0, ch.pos.z);
-  if(ch.sit) ch.holder.rotation.y = 0;
+  ch.holder.position.set(ch.pos.x, ch.sit? SIT_Y : 0, ch.pos.z);
+  if(ch.sit) ch.holder.rotation.y = ch.seatFace;
   ch.mixer.update(dt);
-  if(ch.sit){
-    const b=ch.bones;
-    if(b.lUp){ b.lUp.rotation.set(-1.45,0,0.06); }
-    if(b.lLo){ b.lLo.rotation.set(1.4,0,0); }
-    if(b.lFt){ b.lFt.rotation.set(0.12,0,0); }
-    if(b.rUp){ b.rUp.rotation.set(-1.45,0,-0.06); }
-    if(b.rLo){ b.rLo.rotation.set(1.4,0,0); }
-    if(b.rFt){ b.rFt.rotation.set(0.12,0,0); }
-    if(b.spine){ b.spine.rotation.x += 0.06; }
+  if(ch.sit && ON.includes(ch.info.status) && ch.bones.rLo && ch.bones.lLo){
+    const t = performance.now()*0.012 + i;
+    ch.bones.rLo.rotation.x += Math.sin(t)*0.05;
+    ch.bones.lLo.rotation.x += Math.sin(t+1.7)*0.05;
+    ch.bones.rHand && (ch.bones.rHand.rotation.x += Math.sin(t*1.3)*0.08);
+    ch.bones.lHand && (ch.bones.lHand.rotation.x += Math.sin(t*1.1+0.9)*0.08);
   }
 }
 
@@ -513,6 +529,10 @@ function loop(){
   acc += dt;
   chars.forEach((ch,i)=>{ if(window.__ready) updateChar(ch,i,dt); });
   if(walkers>0 && performance.now()-lastWalkT > 4000){ walkers = 0; }
+  if(window.__ready && walkers === 0 && performance.now()-lastWalkT > 4500){
+    const seated = chars.filter(c=>c.sit && c.state==='sit');
+    if(seated.length){ const pick = seated[Math.floor(Math.random()*seated.length)]; pick.wait = 0; }
+  }
   // الملف في إيد اللي شايله
   const carrier = chars.find(c=>c.carrying && c.bones.rHand);
   if(carrier){
