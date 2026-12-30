@@ -4,7 +4,7 @@ const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
 const TZ='Africa/Cairo';
 const ON=['research','write','render','design','analyze','working'];
 const LAY={
-  WIDE:{vw:900,vh:600,wall:164,ps:1.5,desks:[[170,302],[450,302],[730,302],[120,472],[360,472],[600,472],[840,472]],shelf:[46,110],cab:[214,124],printer:[700,110],review:[450,232]},
+  WIDE:{vw:900,vh:600,wall:164,ps:1.5,desks:[[244,306],[492,306],[736,306],[150,478],[400,478],[650,478],[856,478]],shelf:[46,110],cab:[196,120],printer:[700,110],review:[450,236]},
   TALL:{vw:430,vh:1010,wall:236,ps:1.42,desks:[[126,352],[304,352],[126,524],[304,524],[126,696],[304,696],[215,868]],shelf:[8,142],cab:[374,914],printer:[322,146],review:[215,286]}
 };
 let L=LAY.WIDE,VW=0,VH=0,SC=1,DPR=1,TALL=false,BG=null;
@@ -285,8 +285,8 @@ function drawPerson(p){
 
 /* ---------- حركة ---------- */
 function homeOf(i){const d=L.desks[i%L.desks.length];return {x:d[0],y:d[1]};}
-function shelfSpot(){return {x:L.shelf[0]+64,y:L.shelf[1]+96};}
-function cabSpot(){return {x:L.cab[0],y:L.cab[1]+92};}
+function shelfSpot(i){return {x:L.shelf[0]+56+((i||0)%3)*22,y:L.shelf[1]+108};}
+function cabSpot(i){return {x:L.cab[0]+((i||0)%2)*30,y:L.cab[1]+96};}
 function walkTo(p,to,cb,sp){p.path=[{x:to.x,y:to.y}];p.onArrive=cb;p.state='walk';p.speed=sp||(TALL?78:96);}
 function update(dt){
   T+=dt;
@@ -315,19 +315,19 @@ function nextTask(p,i){
   p.wait=4+Math.random()*6;
   if(working&&roll<0.45){
     // يجيب ملف من الأرشيف ويرجع بيه
-    walkTo(p,shelfSpot(),()=>{p.carrying=true;p.wait=0.5;walkTo(p,{x:p.home.x,y:p.home.y},()=>{p.carrying=false;});});
+    walkTo(p,shelfSpot(i),()=>{p.carrying=true;p.wait=0.5;walkTo(p,{x:p.home.x,y:p.home.y},()=>{p.carrying=false;});});
   }else if(working&&roll<0.7){
     // يراجع واقف عند الشباك
     p.carrying=true;
-    walkTo(p,{x:L.review[0]+(i%3-1)*46,y:L.review[1]},()=>{p.actDur=2.6;p.state='act';p.actT=2.6;
+    walkTo(p,{x:L.review[0]+(i%4-1.5)*54,y:L.review[1]+(i%2)*18},()=>{p.actDur=2.6;p.state='act';p.actT=2.6;
       p.after=(me)=>{me.wait=0;walkTo(me,{x:me.home.x,y:me.home.y},()=>{me.carrying=false;});};},TALL?74:92);
   }else if(roll<0.85){
     // يرجع ملف على الرف
     p.carrying=true;
-    walkTo(p,shelfSpot(),()=>{p.carrying=false;});
+    walkTo(p,shelfSpot(i),()=>{p.carrying=false;});
   }else{
     // يروح الخزانة وياخد ملف
-    walkTo(p,cabSpot(),()=>{p.carrying=true;walkTo(p,{x:p.home.x,y:p.home.y},()=>{p.carrying=false;});});
+    walkTo(p,cabSpot(i),()=>{p.carrying=true;walkTo(p,{x:p.home.x,y:p.home.y},()=>{p.carrying=false;});});
   }
 }
 function handoff(from,to){
