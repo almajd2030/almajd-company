@@ -249,7 +249,7 @@ function makeChar(desk, i, gltf, tint, info){
   const seat = desk.seat;
   const ch = {
     info, root, holder, mixer, actions, bones, sit:true, state:'sit', wait:2+i*1.4,
-    pos:new THREE.Vector3(seat.x,0,seat.z), path:[], dir:new THREE.Vector2(0,1),
+    pos:new THREE.Vector3(seat.x,0,seat.z), path:[], dir:new THREE.Vector2(0,1), idx:i,
     seat, carrying:false, after:null, actT:0, actDur:0.8, label:null, cur:'idle'
   };
   holder.position.copy(ch.pos);
@@ -275,7 +275,8 @@ function setAnim(ch, name){
 
 /* ---------- حركة ---------- */
 function routeTo(ch, tx, tz){
-  const a = LAY.aisle, pts = [];
+  const lane = (ch.idx%3-1)*0.5;
+  const a = LAY.aisle + lane, pts = [];
   const fromBack = ch.pos.z < a, toBack = tz < a;
   if(fromBack !== toBack){
     pts.push({x:ch.pos.x, z:a});
@@ -293,7 +294,7 @@ function shelfFront(){ return {x:LAY.shelf[0], z:LAY.shelf[1]+1.15}; }
 function cabFront(){ return {x:LAY.cab[0], z:LAY.cab[1]+1.15}; }
 
 function nextTask(ch, i){
-  ch.wait = 5 + Math.random()*7;
+  ch.wait = 4 + (ch.idx%5)*1.7 + Math.random()*5;
   const working = ON.includes(ch.info.status);
   const r = Math.random();
   if(working && r < 0.45){
