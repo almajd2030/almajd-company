@@ -34,6 +34,9 @@ canvas{display:block;width:100%;height:auto}
 .hud{position:absolute;top:7px;inset-inline:0;display:flex;justify-content:space-between;padding:0 10px;pointer-events:none}
 .hud span{font-size:10px;color:var(--muted);border:1px solid var(--line);border-radius:7px;padding:2px 7px;background:rgba(8,13,18,.72);font-variant-numeric:tabular-nums}
 .hud b{color:#dff1ff}
+.vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(120% 90% at 50% 45%,transparent 55%,rgba(0,0,0,.55) 100%)}
+.load{position:absolute;inset:0;display:grid;place-items:center;background:rgba(8,12,17,.9);color:#cfe0f0;font-size:12px;transition:opacity .5s;z-index:3}
+.load.gone{opacity:0;pointer-events:none}
 .side{display:flex;flex-direction:column;gap:10px}
 .panel{background:#0c131a;border:1px solid var(--line);border-radius:14px;padding:9px 11px}
 .panel h2{margin:1px 0 7px;font-size:11px;color:var(--muted);font-weight:700;display:flex;align-items:center;gap:6px}
@@ -51,6 +54,10 @@ canvas{display:block;width:100%;height:auto}
 .work .nm{color:#cfe0f0;font-weight:700;white-space:nowrap}
 .work .tx{color:var(--muted);overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .work .tx.none{color:var(--dim)}
+.tag{position:absolute;top:0;left:0;pointer-events:none;background:rgba(8,13,18,.88);border:1px solid rgba(255,255,255,.14);border-radius:6px;padding:1px 6px;font-size:10px;color:#dbe7f3;white-space:nowrap;display:flex;gap:5px;align-items:center;line-height:1.5;will-change:transform}
+.tag i{width:5px;height:5px;border-radius:50%;background:#22c55e;display:block}
+.tag b{font-weight:700}
+.tag span{color:#8fa0b3;font-size:9px}
 footer{margin-top:12px;text-align:center;color:var(--dim);font-size:10px;line-height:1.8}
 .err{display:none;background:rgba(251,113,133,.1);border:1px solid rgba(251,113,133,.3);color:#fecdd3;border-radius:10px;padding:7px 11px;font-size:11px;margin-bottom:9px}
 @keyframes livepulse{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(34,197,94,.55)}50%{opacity:.5;box-shadow:0 0 0 5px rgba(34,197,94,0)}}
@@ -81,7 +88,9 @@ footer{margin-top:12px;text-align:center;color:var(--dim);font-size:10px;line-he
 <div class="stage">
   <section class="room" id="room">
     <canvas id="cv"></canvas>
+    <div class="vig"></div>
     <div class="hud"><span><b>شركة المجد</b> · غرفة العمليات</span><span><b id="clock">--:--:--</b> القاهرة</span></div>
+    <div class="load" id="load">بيت حمّل الفريق…</div>
   </section>
   <aside class="side">
     <div class="panel">
@@ -96,6 +105,9 @@ footer{margin-top:12px;text-align:center;color:var(--dim);font-size:10px;line-he
 </div>
 <footer>كل حاجة بتتقرا من <b>data.json</b> في الريبو: حركة الفريق والأرشيف والملفات كلها مربوطة بالبيانات الحقيقية. اللي ماسلّمش حاجة مكتوب «مستني أول مهمة».<br>الصفحة بتحدّث نفسها كل ٦٠ ثانية.</footer>
 </div>
-<script src="app.js?v=4"></script>
+<script type="importmap">
+{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/"}}
+</script>
+<script type="module" src="scene.js?v=1"></script>
 </body>
 </html>
