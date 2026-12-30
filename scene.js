@@ -288,7 +288,7 @@ function routeTo(ch, tx, tz){
     pts.push({x:tx, z:a});
   }
   pts.push({x:tx, z:tz});
-  if(ch.state!=='walk'){ walkers++; }
+  if(ch.state!=='walk'){ walkers++; lastWalkT = performance.now(); }
   ch.path = pts; ch.state = 'walk';
 }
 function shelfFront(){ return {x:LAY.shelf[0], z:LAY.shelf[1]+1.15}; }
@@ -512,6 +512,7 @@ function loop(){
   const dt = Math.min(0.05, clock.getDelta());
   acc += dt;
   chars.forEach((ch,i)=>{ if(window.__ready) updateChar(ch,i,dt); });
+  if(walkers>0 && performance.now()-lastWalkT > 4000){ walkers = 0; }
   // الملف في إيد اللي شايله
   const carrier = chars.find(c=>c.carrying && c.bones.rHand);
   if(carrier){
