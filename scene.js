@@ -24,7 +24,7 @@ scene.fog = new THREE.Fog(0x0d151d, 34, 62);
 
 const DBG = new URLSearchParams(location.search).has('zoom');
 const REC = new URLSearchParams(location.search).has('rec');
-const VIEW = DBG ? {h:6.5, pos:[6,7,9], at:[-9.4,0.9,-5.6]} : (MOBILE ? {h:16, pos:[7,12,18], at:[0,1.1,0.6]} : {h:20, pos:[10,9.0,21], at:[0,1.0,0.1]});
+const VIEW = DBG ? {h:6.5, pos:[6,7,9], at:[-9.4,0.9,-5.6]} : (MOBILE ? {h:12.6, pos:[5.6,10.5,14], at:[0,1.1,0.4]} : {h:15.2, pos:[7.6,9.0,16], at:[0,1.0,0.2]});
 const camera = new THREE.OrthographicCamera(-10,10,7,-7,0.1,140);
 camera.position.set(...VIEW.pos);
 camera.lookAt(...VIEW.at);
@@ -66,36 +66,36 @@ const box = (w,h,d,mat,x,y,z,parent)=>{
 
 /* ---------- تخطيط ---------- */
 const LAY = MOBILE ? {
-  halfW:5.6, backZ:-9.2, frontZ:10.4,
-  desks:[[-2.5,-6.6],[2.5,-6.6],[-2.5,-3.2],[2.5,-3.2],[-2.5,0.2],[2.5,0.2],[0,4.6]],
-  shelf:[-3.6,-8.7,0], cab:[3.9,-8.7], rack:[4.6,-1.0], plants:[[-4.8,8.6,0.9],[4.8,8.6,0.9]],
-  aisle:-1.6
+  halfW:5.0, backZ:-6.4, frontZ:6.6,
+  desks:[[-3.2,-4.4],[0,-4.4],[3.2,-4.4],[-3.2,-0.6],[0,-0.6],[3.2,-0.6],[0,3.0]],
+  shelf:[-3.8,-5.9,0], cab:[3.9,-5.8], rack:[5.6,-2.4], plants:[[-4.4,5.2,0.8],[4.4,1.8,0.8]],
+  aisle:-2.4
 } : {
-  halfW:14.5, backZ:-10.5, frontZ:11.5,
-  desks:[[-9.4,-5.6],[0,-5.6],[9.4,-5.6],[-10.6,2.0],[-3.6,2.0],[3.6,2.0],[10.6,2.0]],
-  shelf:[-10.6,-9.6,0.08], cab:[10.6,-9.4], rack:[13.2,-6.4], plants:[[-13.4,6.4,1.1],[13.4,7.4,1.1],[-13.4,-3.0,0.9]],
-  aisle:-1.6
+  halfW:8.6, backZ:-7.6, frontZ:7.4,
+  desks:[[-5.6,-5.2],[0,-5.2],[5.6,-5.2],[-5.6,-0.4],[0,-0.4],[5.6,-0.4],[0,3.4]],
+  shelf:[-6.6,-6.9,0.05], cab:[6.9,-6.8], rack:[9.2,-2.6], plants:[[-8.0,6.2,0.95],[8.0,2.2,0.9],[-8.0,-3.4,0.8]],
+  aisle:-2.8
 };
 
 /* ---------- أرضية وحيطان ---------- */
 const W = LAY.halfW*2, D = LAY.frontZ-LAY.backZ, CZ = (LAY.frontZ+LAY.backZ)/2;
-const floor = new THREE.Mesh(new THREE.PlaneGeometry(W+6, D+4), M.floor);
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(W+1.6, D+1.6), M.floor);
 floor.rotation.x = -Math.PI/2; floor.position.set(0,0,CZ); floor.receiveShadow = true; scene.add(floor);
-const grid = new THREE.GridHelper(W+6, MOBILE?12:20, 0x2a4155, 0x1b2a36);
+const grid = new THREE.GridHelper(W+1.6, MOBILE?10:16, 0x2a4155, 0x1b2a36);
 grid.position.set(0,0.006,CZ); grid.material.opacity = 0.3; grid.material.transparent = true; scene.add(grid);
-const rug = new THREE.Mesh(new THREE.PlaneGeometry(W-2.4, D-4.2), M.rug);
+const rug = new THREE.Mesh(new THREE.PlaneGeometry(W-3.2, D-3.4), M.rug);
 rug.rotation.x = -Math.PI/2; rug.position.set(0,0.012,CZ); rug.receiveShadow = true; scene.add(rug);
-box(W+6,4.6,0.3,M.wall,0,2.3,LAY.backZ-0.15);
-box(0.3,4.6,D+4,M.wall2,-LAY.halfW-3,2.3,CZ);
-box(0.3,4.6,D+4,M.wall2,LAY.halfW+3,2.3,CZ);
+box(W+1.6,4.6,0.3,M.wall,0,2.3,LAY.backZ-0.15);
+box(0.3,4.6,D+1.6,M.wall2,-LAY.halfW-0.7,2.3,CZ);
+box(0.3,4.6,D+1.6,M.wall2,LAY.halfW+0.7,2.3,CZ);
 // نافذة
-const winW = MOBILE?3.6:7.4;
+const winW = MOBILE?3.0:4.6;
 box(winW,2.4,0.12,new THREE.MeshStandardMaterial({color:0x0b1c2c,emissive:0x143f5c,emissiveIntensity:0.85,roughness:0.4}),0,2.6,LAY.backZ-0.05);
 for(let i=-1;i<=1;i++) box(0.08,2.4,0.14,M.metal,i*(winW/3),2.6,LAY.backZ);
 // لوحة
 box(2.0,1.2,0.08,new THREE.MeshStandardMaterial({color:0x123024,emissive:0x1c6b46,emissiveIntensity:0.45,roughness:0.6}),-LAY.halfW+1.6,2.7,LAY.backZ-0.05);
 // ساعة حيطة
-const ckX = LAY.halfW-1.5, ckY = 2.9, ckZ = LAY.backZ-0.02;
+const ckX = LAY.halfW-0.9, ckY = 3.1, ckZ = LAY.backZ-0.02;
 const clockFace = new THREE.Mesh(new THREE.CircleGeometry(0.4,28), new THREE.MeshStandardMaterial({color:0x0d151d, roughness:0.5}));
 clockFace.position.set(ckX,ckY,ckZ); scene.add(clockFace);
 const clockRing = new THREE.Mesh(new THREE.TorusGeometry(0.4,0.028,8,28), M.metal);
@@ -186,7 +186,7 @@ function plant(x,z,s){
 LAY.plants.forEach(([x,z,s])=>plant(x,z,s));
 // طابعة وصناديق ورق على الأرض
 (function(){
-  const g=new THREE.Group(); g.position.set(LAY.cab[0]-2.2,0,LAY.cab[1]+0.4); scene.add(g);
+  const g=new THREE.Group(); g.position.set(LAY.cab[0]-2.6,0,LAY.cab[1]-0.2); scene.add(g);
   box(0.9,0.75,0.7,M.woodD,0,0.38,0,g);
   box(0.8,0.08,0.6,M.dark,0,0.80,0,g);
   box(0.7,0.05,0.45,M.paper,0,0.86,0.02,g);
@@ -194,12 +194,12 @@ LAY.plants.forEach(([x,z,s])=>plant(x,z,s));
   box(0.7,0.5,0.5,M.paper,0,0.25,0,p2); box(0.66,0.45,0.46,M.wood,0.05,0.70,0.02,p2);
 })();
 // رفوف إضافية على الحيطة الجانبية
-makeShelf(LAY.halfW-0.35, 5.2, -Math.PI/2);
-makeShelf(LAY.halfW-0.35, 8.4, -Math.PI/2);
+makeShelf(LAY.halfW-0.35, 0.6, -Math.PI/2);
+makeShelf(LAY.halfW-0.35, 3.4, -Math.PI/2);
 
 /* ---------- ركن اجتماعات بسيط (يملأ الأرضية الفاضية) ---------- */
 (function(){
-  const g = new THREE.Group(); g.position.set(MOBILE?-4.6:-10.2, 0, MOBILE?7.2:7.8); scene.add(g);
+  const g = new THREE.Group(); g.position.set(MOBILE?-3.6:-4.9, 0, MOBILE?5.0:5.4); scene.add(g);
   const top = new THREE.Mesh(new THREE.CylinderGeometry(1.15,1.15,0.07,26), M.wood);
   top.position.y = 0.75; top.castShadow = true; top.receiveShadow = true; g.add(top);
   const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.10,0.14,0.75,12), M.metal);
@@ -218,7 +218,7 @@ makeShelf(LAY.halfW-0.35, 8.4, -Math.PI/2);
 })();
 
 /* ---------- منطقة الأرشيف (منطقة مستقلة، الورق بيتحرك منها) ---------- */
-const ARCH = MOBILE ? {x:5.2, z:7.6} : {x:9.0, z:7.4};
+const ARCH = MOBILE ? {x:3.4, z:5.2} : {x:5.0, z:5.4};
 (function(){
   const g = new THREE.Group(); g.position.set(ARCH.x,0,ARCH.z); scene.add(g);
   makeShelf(ARCH.x, ARCH.z+1.30, 0);                  // رف الأرشيف
@@ -238,6 +238,7 @@ for(let i=0;i<5;i++){
   flyers.push({m, state:'wait', wait:1.2+i*1.4, t:0, dur:2.6, hold:0, lift:2.0,
     from:new THREE.Vector3(), to:new THREE.Vector3()});
 }
+window.__flyers = flyers;
 function launchFlyer(f){
   const d = desks[Math.floor(Math.random()*desks.length)];
   f.from.set(ARCH.x-3.2+Math.random()*1.8, 0.95, ARCH.z-0.2);
@@ -262,13 +263,67 @@ function updateFlyers(dt){
   }
 }
 
+/* ---------- لوحات أسامي المناطق على الحيطة ---------- */
+function wallSign(text, x, y, z, rotY){
+  const c = document.createElement('canvas'); c.width = 512; c.height = 160;
+  const g2 = c.getContext('2d');
+  g2.fillStyle = '#0d1a26'; g2.fillRect(0,0,512,160);
+  g2.strokeStyle = '#2ec4ff'; g2.lineWidth = 6; g2.strokeRect(5,5,502,150);
+  g2.fillStyle = '#bfe9ff'; g2.font = '700 74px sans-serif'; g2.textAlign = 'center'; g2.textBaseline = 'middle';
+  g2.fillText(text, 256, 86);
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(2.0, 0.62), new THREE.MeshBasicMaterial({map:tex, toneMapped:false}));
+  m.position.set(x,y,z); if(rotY) m.rotation.y = rotY; scene.add(m); return m;
+}
+wallSign('المونتاج', -5.0, 3.85, LAY.backZ + 0.02, 0);
+wallSign('التصميم', 5.0, 3.85, LAY.backZ + 0.02, 0);
+wallSign('الأرشيف', LAY.halfW+0.53, 3.30, 5.4, -Math.PI/2);
+wallSign('قاعة الاجتماعات', -LAY.halfW-0.53, 3.30, 5.4, Math.PI/2);
+
+/* ---------- شاشات ولوحات على الحيطة ---------- */
+function chartTex(kind){
+  const c = document.createElement('canvas'); c.width = 384; c.height = 216;
+  const g2 = c.getContext('2d');
+  g2.fillStyle = '#08131c'; g2.fillRect(0,0,384,216);
+  g2.strokeStyle = '#1e7fa8'; g2.lineWidth = 3; g2.strokeRect(4,4,376,208);
+  if(kind===0){
+    const bars=[0.35,0.62,0.48,0.78,0.55,0.9];
+    bars.forEach((v,i)=>{ g2.fillStyle = i%2? '#2ec4ff':'#37d99a'; g2.fillRect(30+i*56, 186-v*150, 36, v*150); });
+  } else {
+    g2.strokeStyle='#37d99a'; g2.lineWidth=4; g2.beginPath();
+    for(let i=0;i<7;i++){ const y=170-Math.sin(i*0.9)*60-i*4; if(i===0) g2.moveTo(24+i*52,y); else g2.lineTo(24+i*52,y); }
+    g2.stroke();
+    g2.fillStyle='#8fd8ff'; g2.font='600 20px sans-serif'; g2.fillText('سير الشغل', 250, 34);
+  }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+function wallScreen(x,y,z,rotY,kind,w,h){
+  const g = new THREE.Group(); g.position.set(x,y,z); if(rotY) g.rotation.y = rotY; scene.add(g);
+  box(w+0.10, h+0.10, 0.06, M.dark, 0, 0, 0, g);
+  const scr = new THREE.Mesh(new THREE.PlaneGeometry(w,h), new THREE.MeshBasicMaterial({map:chartTex(kind), toneMapped:false}));
+  scr.position.z = 0.035; g.add(scr);
+  return g;
+}
+wallScreen(-4.4, 2.45, LAY.backZ+0.02, 0, 0, 1.5, 0.85);
+wallScreen(-6.5, 2.45, LAY.backZ+0.02, 0, 1, 1.5, 0.85);
+// وايت بورد + استيكي نوتس على الحيطة الشمال
+(function(){
+  const g = new THREE.Group(); g.position.set(-LAY.halfW-0.62, 2.35, 0.4); g.rotation.y = Math.PI/2; scene.add(g);
+  box(2.6,1.5,0.05,new THREE.MeshStandardMaterial({color:0xe8f2fb, roughness:0.9}),0,0,0,g);
+  const cols=[0xffd166,0x8ecae6,0xff9aa2,0x9be564];
+  for(let i=0;i<6;i++){
+    const n = new THREE.Mesh(new THREE.PlaneGeometry(0.28,0.28), new THREE.MeshStandardMaterial({color:cols[i%4], roughness:0.85}));
+    n.position.set(-0.95+ (i%3)*0.62, 0.36 - Math.floor(i/3)*0.62, 0.035); g.add(n);
+  }
+})();
+
 /* ---------- لوحة بيانات على الحيطة (أرقام حقيقية بتتحدّث) ---------- */
 const boardCv = document.createElement('canvas');
 boardCv.width = 640; boardCv.height = 360;
 const boardTex = new THREE.CanvasTexture(boardCv);
 boardTex.colorSpace = THREE.SRGBColorSpace;
 const boardMesh = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 2.02), new THREE.MeshBasicMaterial({map:boardTex, toneMapped:false}));
-boardMesh.position.set(4.9, 2.62, LAY.backZ + 0.12);
+boardMesh.position.set(4.9, 2.30, LAY.backZ + 0.12);
 scene.add(boardMesh);
 function arNum(n){ return String(n).replace(/[0-9]/g, d=>'٠١٢٣٤٥٦٧٨٩'[+d]); }
 let boardLast = 0;
@@ -346,7 +401,7 @@ function makeChar(desk, i, gltf, tint, info){
   const root = skeletonClone(gltf.scene);
   const bb = new THREE.Box3().setFromObject(root);
   const h = Math.max(0.5, bb.max.y - bb.min.y);
-  const s = 1.60/h;
+  const s = 1.72/h;
   root.scale.setScalar(s);
   root.traverse(o=>{
     if(o.isMesh){
@@ -685,7 +740,7 @@ resize();
 let acc=0;
 function loop(){
   requestAnimationFrame(loop);
-  const dt = Math.min(0.05, clock.getDelta());
+  const dt = Math.min(0.05, clock.getDelta()) * (new URLSearchParams(location.search).has('fast') ? 6 : 1);
   acc += dt;
   chars.forEach((ch,i)=>{ if(window.__ready) updateChar(ch,i,dt); });
   if(walkers>0 && performance.now()-lastWalkT > 4000){ walkers = 0; }
