@@ -1,0 +1,30 @@
+<!doctype html><html><head><meta charset="utf-8"><style>body{margin:0;background:#111}</style>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/"}}</script></head>
+<body><canvas id="c" width="900" height="600"></canvas>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from './vendor/loaders/GLTFLoader.js';
+import { clone as skeletonClone } from './vendor/utils/SkeletonUtils.js';
+const r = new THREE.WebGLRenderer({canvas:document.getElementById('c'), antialias:true});
+r.setSize(900,600); r.outputColorSpace = THREE.SRGBColorSpace;
+const sc = new THREE.Scene(); sc.background = new THREE.Color(0x223344);
+const cam = new THREE.PerspectiveCamera(35, 1.5, 0.1, 100); cam.position.set(3.2,1.8,4.2); cam.lookAt(0,0.8,0);
+sc.add(new THREE.HemisphereLight(0xffffff, 0x334455, 2.2));
+const d = new THREE.DirectionalLight(0xffffff, 2.2); d.position.set(3,5,4); sc.add(d);
+const mixers=[];
+function mk(gltf, clipName, x){
+  const root = skeletonClone(gltf.scene);
+  const bb = new THREE.Box3().setFromObject(root); const h=Math.max(0.5, bb.max.y-bb.min.y); root.scale.setScalar(1.60/h);
+  const holder = new THREE.Group(); holder.add(root); holder.position.x = x; sc.add(holder);
+  const m = new THREE.AnimationMixer(root); mixers.push(m);
+  const clips={}; gltf.animations.forEach(c=>clips[c.name]=c);
+  const a = m.clipAction(clips[clipName]||gltf.animations[0]); a.setEffectiveWeight(1); a.play();
+  return root;
+}
+new GLTFLoader().load('models/cast/opt_merriden-office-worker.glb', g=>{
+  mk(g,'Idle',-1.2); mk(g,'Sit',0); mk(g,'Walk',1.2);
+  let t=0; for(let i=0;i<60;i++){ t+=1/30; mixers.forEach(m=>m.update(1/30)); }
+  r.render(sc,cam);
+  document.title='ok '+g.animations.map(a=>a.name+':'+a.duration.toFixed(2)).join(',');
+}, undefined, e=>{ document.title='ERR '+e; });
+</script></body></html>
