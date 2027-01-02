@@ -231,11 +231,11 @@ const ARCH = MOBILE ? {x:3.4, z:5.2} : {x:5.0, z:5.4};
   box(0.58,0.06,0.42,M.paper,1.73,0.98,-0.38,g);
 })();
 const flyers = [];
-const flyGeo = new THREE.BoxGeometry(0.36,0.02,0.46);
-for(let i=0;i<5;i++){
-  const m = new THREE.Mesh(flyGeo, M.paper);
+const flyGeo = new THREE.BoxGeometry(0.52,0.02,0.66);
+for(let i=0;i<8;i++){
+  const m = new THREE.Mesh(flyGeo, new THREE.MeshStandardMaterial({color:0xfdfdff, roughness:0.8, emissive:0x9fb4c6, emissiveIntensity:0.4}));
   m.castShadow = true; m.visible = false; scene.add(m);
-  flyers.push({m, state:'wait', wait:1.2+i*1.4, t:0, dur:2.6, hold:0, lift:2.0,
+  flyers.push({m, state:'wait', wait:0.5+i*0.55, t:0, dur:2.6, hold:0, lift:2.0,
     from:new THREE.Vector3(), to:new THREE.Vector3()});
 }
 window.__flyers = flyers;
@@ -258,7 +258,7 @@ function updateFlyers(dt){
       if(t>=1){ f.state='hold'; f.hold=1.5; }
     } else {
       f.hold -= dt;
-      if(f.hold<=0){ f.m.visible=false; f.state='wait'; f.wait = 1.4 + Math.random()*3.4; }
+      if(f.hold<=0){ f.m.visible=false; f.state='wait'; f.wait = 0.4 + Math.random()*1.6; }
     }
   }
 }
